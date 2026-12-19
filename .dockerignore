@@ -1,0 +1,7 @@
+*
+!requirements.txt
+!interviewer/
+!interviewer/**
+!question_model.py
+**/__pycache__/
+**/*.pyc

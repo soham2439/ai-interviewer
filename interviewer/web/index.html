@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Cadence · Interview practice</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="icon" href="/static/mark.svg">
+  <script defer src="/static/app.js"></script>
+</head>
+<body>
+  <header><div class="shell mast">
+    <a class="logo" href="/"><img src="/static/mark.svg" alt="" width="34" height="34">Cadence</a>
+    <nav aria-label="Main">
+      <button id="studio" aria-current="page">Practice</button>
+      <button id="history">History <span id="total"></span></button>
+    </nav>
+    <span class="status"><i></i>Private workspace</span>
+  </div></header>
+  <main class="shell">
+    <p id="error" role="alert" hidden></p>
+    <section id="setup">
+      <div class="intro">
+        <div><span class="eyebrow">Practice studio</span><h1>Set up your interview</h1></div>
+        <button id="resume-last" hidden>Resume last session <span aria-hidden="true">↗</span></button>
+      </div>
+      <div class="columns">
+        <form class="panel builder" id="config">
+          <div class="row">
+            <label>Focus area
+              <select name="role" id="role">
+                <option>Machine learning</option><option>Backend</option><option>Computer vision</option>
+                <option>DevOps</option><option>Software engineering</option>
+              </select>
+            </label>
+            <label>Questions
+              <select name="count" id="count">
+                <option>1</option><option>3</option><option selected>5</option><option>7</option><option>10</option>
+              </select>
+            </label>
+          </div>
+          <fieldset>
+            <legend>Interview type</legend>
+            <div class="switch">
+              <label><input type="radio" name="category" value="Technical" checked><span>Technical</span></label>
+              <label><input type="radio" name="category" value="Behavioral"><span>Behavioral</span></label>
+              <label><input type="radio" name="category" value="Situational"><span>Situational</span></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Starting difficulty</legend>
+            <div class="switch">
+              <label><input type="radio" name="difficulty" value="Easy"><span>Easy</span></label>
+              <label><input type="radio" name="difficulty" value="Medium" checked><span>Medium</span></label>
+              <label><input type="radio" name="difficulty" value="Hard"><span>Hard</span></label>
+            </div>
+          </fieldset>
+          <div>
+            <div class="spread">
+              <label for="skills">Skills <small>Optional</small></label>
+              <button type="button" id="pick"><span aria-hidden="true">↑</span> Import résumé</button>
+              <input hidden id="upload" type="file" accept=".txt,.pdf">
+            </div>
+            <textarea name="resume" id="skills" maxlength="24000" rows="2" placeholder="Add skills such as Python, SQL or PyTorch"></textarea>
+            <small id="upload-status" role="status">Import skills from a PDF or TXT file up to 2 MB.</small>
+          </div>
+          <button class="primary" id="start">Start interview <span aria-hidden="true">→</span></button>
+        </form>
+        <aside class="panel plan">
+          <div class="cover">
+            <span class="eyebrow">Session preview</span>
+            <h2 id="preview">Machine learning</h2>
+            <p id="duration"></p>
+            <svg id="wave" aria-hidden="true" viewBox="0 0 480 158" preserveAspectRatio="none"></svg>
+          </div>
+          <div class="steps">
+            <div><b>01</b><div><strong>Answer at your pace</strong><p>Type or record your answer. Camera coaching is optional.</p></div></div>
+            <div><b>02</b><div><strong>Get feedback each round</strong><p>Compare your answer with the guide as the difficulty adapts.</p></div></div>
+            <div><b>03</b><div><strong>Keep a practice report</strong><p>Download a PDF with your answers and the concepts to revisit.</p></div></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+    <section id="practice" hidden>
+      <div class="intro">
+        <div><span class="eyebrow" id="round"></span><h1 id="area"></h1></div>
+        <div id="timer" aria-label="Time remaining">02:00</div>
+      </div>
+      <progress id="progress" aria-label="Questions answered"></progress>
+      <div class="columns">
+        <form class="panel builder" id="submission">
+          <span class="eyebrow" id="difficulty"></span>
+          <h2 id="question"></h2>
+          <div>
+            <div class="spread">
+              <label for="answer">Your answer</label>
+              <button type="button" id="record">Record answer</button>
+            </div>
+            <textarea id="answer" rows="7" required maxlength="4000" placeholder="Explain your reasoning and give an example."></textarea>
+            <small id="audio" role="status">Review your transcript before submitting.</small>
+          </div>
+          <button class="primary" id="submit">Check answer <span aria-hidden="true">→</span></button>
+        </form>
+        <aside class="panel coach">
+          <h3>Presentation check</h3>
+          <div class="monitor">
+            <video playsinline autoplay muted hidden aria-label="Your camera preview"></video>
+            <div id="placeholder">
+              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="5" y="12" width="26" height="24" rx="5"/><path d="M31 21l12-7v20l-12-7"/>
+              </svg>
+              <p>Camera is off</p>
+            </div>
+          </div>
+          <button id="camera" class="outline">Enable camera</button>
+          <p id="tips" role="status">Get live framing and lighting tips. Frames are discarded after analysis.</p>
+          <p class="hint">After two minutes the timer stops. You can keep typing.</p>
+        </aside>
+      </div>
+    </section>
+    <section id="feedback" hidden>
+      <div class="intro"><div><span class="eyebrow" id="result-label"></span><h1>Answer review</h1></div></div>
+      <div class="panel review" id="review"></div>
+      <button class="primary" id="continue"></button>
+    </section>
+    <section id="report" hidden>
+      <div class="intro">
+        <div><span class="eyebrow">Interview complete</span><h1>Practice report</h1></div>
+        <a id="download" class="primary" download>Download PDF <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="panel summary" id="summary"></div>
+      <h2>Question breakdown</h2>
+      <div id="breakdown"></div>
+      <button id="restart" class="primary">New interview <span aria-hidden="true">→</span></button>
+    </section>
+    <section id="past" hidden>
+      <div class="intro">
+        <div><span class="eyebrow">Saved in this workspace</span><h1>Practice history</h1></div>
+        <button id="another" class="primary">New interview <span aria-hidden="true">→</span></button>
+      </div>
+      <div id="sessions"></div>
+    </section>
+    <footer>Only your matched skills and interview history are saved. You can delete sessions in History.</footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,4 @@
+-r requirements.txt
+# Optional semantic retrieval and full-person camera detector.
+sentence-transformers>=5,<7
+rfdetr>=1.13,<2

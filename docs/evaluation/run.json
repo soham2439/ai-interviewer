@@ -1,0 +1,22 @@
+{
+  "base": "Qwen/Qwen2.5-0.5B-Instruct",
+  "base_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "quantization": "NF4, double quantization, FP16 compute",
+  "seed": 42,
+  "lr": 0.0002,
+  "accumulate": 2,
+  "epochs": 2,
+  "example_count": 74,
+  "updates": 74,
+  "skipped": 0,
+  "trainable": 1081344,
+  "train_loss_by_epoch": [
+    2.026472853244962,
+    1.6378417427878122
+  ],
+  "gpu": "NVIDIA GeForce GTX 1650",
+  "max_allocated_mib": 1003,
+  "train_seconds": 160.42,
+  "torch": "2.8.0+cu128",
+  "training_data_sha256": "fa4752ec4c94a19f0e67f2253c99e2d6f2da436d5b87ddb89ffde420b03d0d21"
+}

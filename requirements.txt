@@ -1,0 +1,16 @@
+fastapi>=0.115,<1
+uvicorn>=0.34,<1
+python-multipart>=0.0.20,<1
+pydantic>=2.10,<3
+SQLAlchemy>=2.0.37,<3
+langgraph>=1,<2
+langsmith>=0.4,<1
+faiss-cpu>=1.10,<2
+scikit-learn>=1.6,<2
+numpy>=1.26,<3
+Pillow>=11,<13
+reportlab>=4.3,<5
+pypdf>=5.2,<8
+opencv-python-headless>=4.11,<5
+webrtcvad-wheels>=2.0.14,<3
+faster-whisper>=1.1.1,<2

@@ -1,0 +1,124 @@
+{
+  "adapter": false,
+  "device": "CUDA NF4",
+  "count": 10,
+  "distinct_questions": 7,
+  "passing": {
+    "single_question": 8,
+    "passes_model_filter": 4,
+    "matches_reference_question": 0,
+    "eligible_for_display": 1
+  },
+  "predictions": [
+    {
+      "input": "Topic: Overfitting\nDifficulty: Easy\nReference: Overfitting. model performs well on training data but poorly on unseen data. high variance and low bias. regularization techniques to prevent overfitting. cross-validation for detection.\nEarlier questions: None",
+      "expected": "What is overfitting in machine learning?",
+      "prediction": "What is a common technique used to detect overfitting in machine learning models?",
+      "checks": {
+        "single_question": true,
+        "passes_model_filter": true,
+        "matches_reference_question": false,
+        "eligible_for_display": true
+      }
+    },
+    {
+      "input": "Topic: FastAPI\nDifficulty: Easy\nReference: FastAPI. Type annotations define the schema. Pydantic validates request data. An invalid request normally returns a 422 error. Response models filter output fields.\nEarlier questions: What is overfitting in machine learning?",
+      "expected": "What happens when a FastAPI request body reaches a Pydantic model?",
+      "prediction": "What is the purpose of type annotations in Python?",
+      "checks": {
+        "single_question": true,
+        "passes_model_filter": true,
+        "matches_reference_question": false,
+        "eligible_for_display": false
+      }
+    },
+    {
+      "input": "Topic: FastAPI\nDifficulty: Medium\nReference: FastAPI. Type annotations define the schema. Pydantic validates request data. An invalid request normally returns a 422 error. Response models filter output fields.\nEarlier questions: What is overfitting in machine learning?",
+      "expected": "How would you validate incoming JSON and shape a safe FastAPI response?",
+      "prediction": "What is the purpose of type annotations in Python?",
+      "checks": {
+        "single_question": true,
+        "passes_model_filter": true,
+        "matches_reference_question": false,
+        "eligible_for_display": false
+      }
+    },
+    {
+      "input": "Topic: FastAPI\nDifficulty: Hard\nReference: FastAPI. Type annotations define the schema. Pydantic validates request data. An invalid request normally returns a 422 error. Response models filter output fields.\nEarlier questions: None",
+      "expected": "How would you evolve a FastAPI contract without breaking older clients?",
+      "prediction": "What is the purpose of using type annotations and Pydantic validation in FastAPI? How does this approach improve the robustness and maintainability of API endpoints?",
+      "checks": {
+        "single_question": false,
+        "passes_model_filter": false,
+        "matches_reference_question": false,
+        "eligible_for_display": false
+      }
+    },
+    {
+      "input": "Topic: Docker\nDifficulty: Easy\nReference: Docker. Images contain read-only filesystem layers. Containers run instances with a writable layer. Use a multi-stage build to remove build dependencies. Pin image digests for repeatable deployments.\nEarlier questions: How would you validate incoming JSON and shape a safe FastAPI response? | How would you evolve a FastAPI contract without breaking older clients?",
+      "expected": "What is the difference between a Docker image and a container?",
+      "prediction": "How would you ensure that your application's logs are consistent across multiple environments while also providing a way to easily manage and update them?",
+      "checks": {
+        "single_question": true,
+        "passes_model_filter": false,
+        "matches_reference_question": false,
+        "eligible_for_display": false
+      }
+    },
+    {
+      "input": "Topic: Docker\nDifficulty: Medium\nReference: Docker. Images contain read-only filesystem layers. Containers run instances with a writable layer. Use a multi-stage build to remove build dependencies. Pin image digests for repeatable deployments.\nEarlier questions: How would you validate incoming JSON and shape a safe FastAPI response? | How would you evolve a FastAPI contract without breaking older clients?",
+      "expected": "How would you reduce Docker image size and keep builds repeatable?",
+      "prediction": "How would you ensure that your application's logs are consistent across multiple environments while also providing a way to easily manage and update them?",
+      "checks": {
+        "single_question": true,
+        "passes_model_filter": false,
+        "matches_reference_question": false,
+        "eligible_for_display": false
+      }
+    },
+    {
+      "input": "Topic: Docker\nDifficulty: Hard\nReference: Docker. Images contain read-only filesystem layers. Containers run instances with a writable layer. Use a multi-stage build to remove build dependencies. Pin image digests for repeatable deployments.\nEarlier questions: None",
+      "expected": "How would you design a reproducible Docker deployment with rollback?",
+      "prediction": "Describe how Docker images are built and what layers they consist of.",
+      "checks": {
+        "single_question": false,
+        "passes_model_filter": false,
+        "matches_reference_question": false,
+        "eligible_for_display": false
+      }
+    },
+    {
+      "input": "Topic: TCP\nDifficulty: Easy\nReference: TCP. Sequence numbers preserve byte order. Acknowledgments indicate receipt. Retransmissions recover lost data. Congestion control may reduce the sending rate.\nEarlier questions: How would you reduce Docker image size and keep builds repeatable? | How would you design a reproducible Docker deployment with rollback?",
+      "expected": "Why does TCP use sequence numbers?",
+      "prediction": "How would you ensure that your application's logs are consistent across multiple instances of the same container?",
+      "checks": {
+        "single_question": true,
+        "passes_model_filter": false,
+        "matches_reference_question": false,
+        "eligible_for_display": false
+      }
+    },
+    {
+      "input": "Topic: TCP\nDifficulty: Medium\nReference: TCP. Sequence numbers preserve byte order. Acknowledgments indicate receipt. Retransmissions recover lost data. Congestion control may reduce the sending rate.\nEarlier questions: How would you reduce Docker image size and keep builds repeatable? | How would you design a reproducible Docker deployment with rollback?",
+      "expected": "How does TCP deliver bytes reliably over an unreliable network?",
+      "prediction": "How would you ensure that your application's logs are consistent across multiple instances of the same container?",
+      "checks": {
+        "single_question": true,
+        "passes_model_filter": false,
+        "matches_reference_question": false,
+        "eligible_for_display": false
+      }
+    },
+    {
+      "input": "Topic: TCP\nDifficulty: Hard\nReference: TCP. Sequence numbers preserve byte order. Acknowledgments indicate receipt. Retransmissions recover lost data. Congestion control may reduce the sending rate.\nEarlier questions: None",
+      "expected": "What happens to throughput when packets are lost over a long-distance TCP connection?",
+      "prediction": "What is the primary function of TCP (Transmission Control Protocol) and how does it ensure reliable communication?",
+      "checks": {
+        "single_question": true,
+        "passes_model_filter": true,
+        "matches_reference_question": false,
+        "eligible_for_display": false
+      }
+    }
+  ]
+}
