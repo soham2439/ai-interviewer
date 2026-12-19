@@ -6,7 +6,9 @@ from fastapi.testclient import TestClient
 from pypdf import PdfReader
 from reportlab.pdfgen.canvas import Canvas
 
-from interviewer.api import create_app
+from interviewer import workflow
+from interviewer.api import Practice, create_app, public
+from interviewer.catalog import CARDS
 
 
 @pytest.fixture
@@ -16,6 +18,45 @@ def client(tmp_path, monkeypatch):
     monkeypatch.delenv("INTERVIEW_EMBEDDER", raising=False)
     with TestClient(create_app("sqlite:///" + (tmp_path / "test.db").as_posix())) as client:
         yield client
+
+
+def test_all_technical_prompts_preview_four_areas_without_the_solutions():
+    for card in CARDS.values():
+        item = Practice(state={"category": card.category, "current": {"topic": card.topic}})
+        cues = public(item).get("answer_cues", [])
+        if card.category != "Technical":
+            assert not cues
+            continue
+        assert len(set(cues)) == len(cues) == len(card.criteria) == 4, card.topic
+        assert all(cue.strip() and len(cue) <= 48 for cue in cues)
+        for criterion in card.criteria:
+            assert criterion.casefold() not in " ".join(cues).casefold()
+        assert "answer_cues" not in item.state
+
+
+@pytest.mark.parametrize("source", ["Guide", "QLoRA"])
+def test_docker_prompts_include_the_build_and_deployment_scope(client, monkeypatch, source):
+    if source == "QLoRA":
+        monkeypatch.setattr(
+            workflow,
+            "generate_question",
+            lambda **_: "How does a Docker container differ from a bare image?",
+        )
+    session = client.post(
+        "/api/sessions", json={"role": "DevOps", "resume": "Docker", "count": 1}
+    ).json()
+    assert session["current"]["topic"] == "Docker"
+    assert session["current"]["source"] == source
+    cues = session.get("answer_cues", [])
+    assert len(cues) == 4
+    assert "build" in cues[2].lower() and "deploy" in cues[3].lower()
+    assert "multi-stage" not in str(session) and "digest" not in str(session)
+    url = "/api/sessions/" + session["id"]
+    assert client.get(url).json()["answer_cues"] == cues
+    finished = client.post(url + "/answer", json={"revision": 0, "answer": "Unsure."}).json()
+    assert not finished.get("answer_cues")
+    assert finished["summary"]["total"] == 4
+    assert "multi-stage" in finished["turns"][0]["reference"]
 
 
 def test_private_session_lifecycle(client):

@@ -36,6 +36,7 @@ class Guide:
 
     def retrieve(self, role, category, skills, level, turns):
         seen = {CARDS[t["id"]].topic for t in turns}
+        requested = {skill.casefold() for skill in skills}
         # Weak answers steer the next related search, without ever sending the
         # transcript to the question generator.
         focus = turns[-1]["missed"][:1] if turns else []
@@ -50,7 +51,9 @@ class Guide:
             matching_skill = any(
                 re.search(rf"(?<!\w){re.escape(s)}(?!\w)", c.tags, re.IGNORECASE) for s in skills
             )
-            relevance = float(score) + 0.5 * matching_skill + (role in c.tags)
+            # A direct topic match matters more than a related tag on another card.
+            skill_score = 1.0 if c.topic.casefold() in requested else 0.5 * matching_skill
+            relevance = float(score) + skill_score + (role in c.tags)
             # Prefer the requested level, then nearest available if exhausted.
             candidates.append((distance, -relevance, c.id))
         return [CARDS[id_] for _, _, id_ in sorted(candidates)[:3]]

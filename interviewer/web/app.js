@@ -149,6 +149,9 @@ function next() {
   $("progress").max = current.count;
   $("progress").value = current.revision;
   $("question").textContent = current.current.question;
+  const cues = current.answer_cues || [];
+  $("cues").replaceChildren(...cues.map(cue => el("li", cue)));
+  $("scope").hidden = !cues.length;
   $("difficulty").textContent = current.category + " · " + current.difficulty + " · " + current.current.source;
   $("answer").value = "";
   $("audio").textContent = "Review your transcript before submitting.";
@@ -267,7 +270,7 @@ async function refresh() {
             current = null;
             $("answer").value = "";
             $("download").removeAttribute("href");
-            for (const section of ["review", "summary", "breakdown", "question"]) {
+            for (const section of ["review", "summary", "breakdown", "question", "cues"]) {
               $(section).replaceChildren();
             }
           }

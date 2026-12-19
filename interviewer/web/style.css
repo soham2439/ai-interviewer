@@ -74,6 +74,10 @@ footer{text-align:center;padding:25px 0 32px}
 #timer{font-variant-numeric:tabular-nums;font-size:22px;color:var(--green);font-weight:700}
 progress{accent-color:var(--green);width:100%;height:9px;margin:0 0 22px}
 #question,.review h2{line-height:1.24;overflow-wrap:anywhere}
+#scope{background:var(--wash);color:var(--green);padding:14px 16px;border-radius:11px}
+#scope strong{font-size:14px}
+#cues{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));gap:6px 22px;margin:8px 0 0;padding-left:17px;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+#cues li::marker{color:#487262}
 #submission .primary{margin-top:auto}
 #record.active{color:#923221}
 .monitor{margin-top:16px;display:grid;place-items:center;aspect-ratio:4 / 3;background:#edf3ed;border-radius:12px;overflow:hidden}

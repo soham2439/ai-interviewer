@@ -53,6 +53,13 @@ def test_faiss_uses_resume_and_guide_concepts():
     assert score_answer("No idea", terms) == ([], list(terms))
 
 
+@pytest.mark.parametrize("level", ["Easy", "Medium", "Hard"])
+def test_exact_docker_skill_outranks_related_readiness_topic(level):
+    session = start(role="DevOps", resume="Docker", difficulty=level)
+    assert session["current"]["topic"] == "Docker"
+    assert session["current"]["difficulty"] == level
+
+
 def test_shared_topic_word_cannot_cover_a_missing_action():
     guide_points = CARDS["R03-M"].criteria
     covered, missed = score_answer(

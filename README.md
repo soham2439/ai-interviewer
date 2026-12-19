@@ -4,7 +4,7 @@ Practice a technical, behavioral or situational interview in your browser. Choos
 
 ![Cadence practice studio showing the interview builder](docs/practice.png)
 
-[View an example answer review on mobile](docs/feedback.png)
+[See the four areas to cover on a Redis question](docs/question.png) · [View an example answer review on mobile](docs/feedback.png)
 
 ## Run on your computer
 
@@ -53,6 +53,8 @@ flowchart LR
 | Report | Aggregates coverage and review priorities. [ReportLab](interviewer/report.py) lays out the saved answers and feedback on demand. |
 
 The [catalog](interviewer/catalog.py) combines 44 questions from the original Tkinter project with 65 new prompts, including SQL indexing, CNNs, detection metrics, API design, C++ ownership, GitHub Actions and network protocols. [Reading links](interviewer/reading.py) accompany all 38 technical topics. The guide contains original summaries. External pages are opened only if you follow a link.
+
+Each technical question shows [four points to cover](interviewer/cues.py) before you answer. The same points apply to all difficulty levels and any generated question for the topic. For example, a Docker question about images and containers can also ask you to discuss build dependencies and repeatable deployments. The detailed reference appears after submission.
 
 Coverage is a practice heuristic. Matching words or similar phrases can score well even when a statement is incorrect. Concise or unconventional answers can miss matches. Verify the reasoning independently. Avoid using these scores for hiring decisions.
 

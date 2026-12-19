@@ -91,12 +91,16 @@
         <form class="panel builder" id="submission">
           <span class="eyebrow" id="difficulty"></span>
           <h2 id="question"></h2>
+          <div id="scope" hidden>
+            <strong>Cover these four points</strong>
+            <ul id="cues"></ul>
+          </div>
           <div>
             <div class="spread">
               <label for="answer">Your answer</label>
               <button type="button" id="record">Record answer</button>
             </div>
-            <textarea id="answer" rows="7" required maxlength="4000" placeholder="Explain your reasoning and give an example."></textarea>
+            <textarea id="answer" rows="7" required maxlength="4000" aria-describedby="question cues" placeholder="Explain your reasoning and give an example."></textarea>
             <small id="audio" role="status">Review your transcript before submitting.</small>
           </div>
           <button class="primary" id="submit">Check answer <span aria-hidden="true">→</span></button>

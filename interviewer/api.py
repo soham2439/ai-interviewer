@@ -22,6 +22,7 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .catalog import LEVELS, ROLES, skills_in
+from .cues import ANSWER_CUES
 from .media import frame_feedback, transcribe
 from .report import render
 from .workflow import advance
@@ -67,7 +68,12 @@ def upload(file: UploadFile, max_bytes: int):
 
 
 def public(item):
-    return {"id": item.id, "created": item.created, "revision": item.revision, **item.state}
+    result = {"id": item.id, "created": item.created, "revision": item.revision, **item.state}
+    # Derive the preview on read so existing sessions gain the same guidance.
+    current = item.state.get("current")
+    if current and item.state["category"] == "Technical":
+        result["answer_cues"] = ANSWER_CUES.get(current["topic"], ())
+    return result
 
 
 def lookup(db, id_, owner):
