@@ -13,6 +13,7 @@
     <a class="logo" href="/"><img src="/static/mark.svg" alt="" width="34" height="34">Cadence</a>
     <nav aria-label="Main">
       <button id="studio" aria-current="page">Practice</button>
+      <button id="opportunities">Jobs</button>
       <button id="history">History <span id="total"></span></button>
     </nav>
     <span class="status"><i></i>Private workspace</span>
@@ -133,9 +134,31 @@
         <a id="download" class="primary" download>Download PDF <span aria-hidden="true">↓</span></a>
       </div>
       <div class="panel summary" id="summary"></div>
+      <button id="report-jobs" class="outline">Find jobs using my interview skills →</button>
       <h2>Question breakdown</h2>
       <div id="breakdown"></div>
       <button id="restart" class="primary">New interview <span aria-hidden="true">→</span></button>
+    </section>
+    <section id="jobs" hidden>
+      <div class="intro">
+        <div><span class="eyebrow">Job recommendations</span><h1>Roles for your skills</h1></div>
+        <button id="edit-profile">Edit practice profile</button>
+      </div>
+      <div class="job-grid">
+        <form class="builder panel" id="job-form">
+          <label>Focus area<select id="job-role"></select></label>
+          <label>Skills<textarea id="job-skills" rows="3" maxlength="24000" placeholder="Python, SQL, FastAPI"></textarea>
+          <small>Import a résumé in Practice or enter skills here.</small></label>
+          <label>Location<input id="job-location" type="search" maxlength="100" placeholder="Any city or remote"></label>
+          <label class="job-check"><input type="checkbox" id="job-intern"> Internships only</label>
+          <button class="primary" id="search-jobs">Find matches <span aria-hidden="true">→</span></button>
+          <small>Matching runs locally. Job boards never receive your skills or answers.</small>
+        </form>
+        <div>
+          <div id="job-status" role="status"></div>
+          <div id="matches"></div>
+        </div>
+      </div>
     </section>
     <section id="past" hidden>
       <div class="intro">

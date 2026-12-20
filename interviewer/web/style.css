@@ -140,3 +140,22 @@ details .review{border-top:1px solid var(--line)}
  #timer{font-size:17px}
  .session button{font-size:13px}
 }
+
+/* Jobs */
+.job-grid{display:grid;grid-template-columns:minmax(285px,1fr) minmax(0,1.95fr);gap:32px;align-items:start}
+#job-form{gap:18px;padding:24px}
+#job-form small{display:block;margin:0}
+#job-form label small{margin:7px 0 0}
+#job-location{width:100%;display:block;border:1px solid #ccd6ce;border-radius:10px;padding:12px 14px;margin-top:9px;font-size:16px;font-weight:450}
+.job-check{display:flex;gap:9px;align-items:center;cursor:pointer}
+.job-check input{accent-color:var(--green);width:18px;height:18px;margin:0}
+#job-status{margin:4px 0 18px}
+.vacancy{padding:22px 25px;margin-bottom:14px;overflow-wrap:anywhere}
+.vacancy p{color:var(--muted);font-size:14px}
+.vacancy h3{margin:6px 0 14px;font-size:21px}
+.job-tags{display:flex;flex-wrap:wrap;gap:7px}
+.job-tags span{font-size:13px;border-radius:8px;padding:5px 10px;background:var(--tint);color:var(--green);font-weight:600}
+.job-tags .direct{background:var(--lime)}
+@media(max-width:760px){.job-grid{grid-template-columns:minmax(0,1fr);gap:22px}.vacancy{padding:18px}}
+@media(max-width:390px){.logo img{display:none}nav{gap:6px}}
+.vacancy h3 a::after{content:"";display:inline-block;width:.6em;height:.6em;margin:0 0 .06em .45em;background:linear-gradient(currentColor,currentColor) right top/80% 2px no-repeat,linear-gradient(currentColor,currentColor) right top/2px 80% no-repeat,linear-gradient(135deg,transparent 44%,currentColor 45% 54%, transparent 55%)}

@@ -20,6 +20,26 @@ On Linux or macOS, substitute `.venv/bin/python` for `.\.venv\Scripts\python.exe
 
 Alternatively, run `docker compose up --build`. The container binds to loopback and saves interviews and downloaded Whisper weights in the `practice-data` volume. Use `docker compose down` to stop it. The default image runs the CPU profile.
 
+## Find jobs
+
+Choose a focus area and import a résumé in **Practice**, then open **Jobs**. You can also use **Find jobs using my interview skills** in a completed report. Edit skills, filter by location or choose **Internships only**. Each result links to the employer and shows which skills or role matched. Searching does not submit an application.
+
+The first search starts a background worker that reads the [Greenhouse public Job Board API](https://developers.greenhouse.io/job-board.html#list-jobs). Only employer board tokens go to Greenhouse. Matching stays on the app server. The jobs database stores public listing metadata, role tags and skill tags. It does not store the candidate profile. Interview history keeps its existing retention settings.
+
+- The worker refreshes each board hourly while the server runs. Reopen Jobs or press **Find matches** to see the latest results. A cold start may take a few seconds.
+- A complete board response replaces only changed rows in one SQLite transaction. A missing posting is withdrawn immediately after a successful sync. Invalid snapshots and outages preserve the previous data for at most 48 hours. The interface flags failed updates.
+- SQLite FTS5 retrieves up to 600 candidates with BM25 over normalized role and skill tags. The app prioritizes matching roles, then shared skills, with BM25 as the tie breaker. It displays up to 12 distinct links. This is lexical matching using the practice skill vocabulary. A listing can match on role alone. Check seniority, eligibility and availability on the employer page.
+- Location matches a substring of the employer's location field. Bangalore and Bengaluru are interchangeable, as are Gurgaon and Gurugram. Internship filtering checks job titles. Neither search covers every employer.
+- The local server needs SQLite with FTS5. No additional package or API key is required. The Docker image stores its job cache in the existing data volume.
+
+| Environment variable | Default | Purpose |
+| --- | --- | --- |
+| CADENCE_JOB_BOARDS | stripe,groww | Comma-separated Greenhouse tokens. Set to an empty string to disable outbound job requests. |
+| CADENCE_JOB_INTERVAL | 3600 | Seconds between refresh cycles, minimum 300. |
+| CADENCE_JOB_DB | jobs.sqlite3 | Separate writable file for public listings. Use a different file from the interview database. |
+
+To test the API, send a JSON POST to `/api/jobs` with `{"role":"Backend","skills":"Python, SQL","location":"Bengaluru","internships":false}`. A 202 response means the first sync is running. Retry after a short delay. A 200 response includes jobs, source health and the total indexed count before filtering.
+
 ## Try a session
 
 1. Choose **Backend**, **Technical**, **Medium**, and **3 questions**. Add `Redis` as a skill or import a plain-text or selectable-text PDF résumé up to 2 MB and ten pages.

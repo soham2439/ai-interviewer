@@ -1,11 +1,12 @@
 """FastAPI boundary. A random per-browser cookie owns each practice history."""
 
+import asyncio
 import hashlib
 import io
 import logging
 import os
 import secrets
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal
@@ -23,6 +24,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .catalog import LEVELS, ROLES, skills_in
 from .cues import ANSWER_CUES
+from .jobs import JobIndex
 from .media import frame_feedback, transcribe
 from .report import render
 from .workflow import advance
@@ -52,6 +54,14 @@ class Setup(BaseModel):
     difficulty: Literal[*LEVELS] = "Medium"
     count: int = Field(default=5, ge=1, le=10)
     resume: str = Field(default="", max_length=24000)
+
+
+class JobSearch(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    role: Literal[*ROLES]
+    skills: str = Field(default="", max_length=24000)
+    location: str = Field(default="", max_length=100)
+    internships: bool = False
 
 
 class Submission(BaseModel):
@@ -89,8 +99,15 @@ def create_app(url=None):
     @asynccontextmanager
     async def lifespan(app):
         Base.metadata.create_all(engine)
-        yield
-        engine.dispose()
+        index = app.state.jobs = JobIndex.configured()
+        worker = asyncio.create_task(index.run())
+        try:
+            yield
+        finally:
+            worker.cancel()
+            with suppress(asyncio.CancelledError):
+                await worker
+            engine.dispose()
 
     app = FastAPI(title="Cadence", version="1.0.0", lifespan=lifespan)
     hosts = [
@@ -152,6 +169,27 @@ def create_app(url=None):
         with Session(engine) as db:
             db.execute(select(1))
         return {"status": "ok"}
+
+    @app.post("/api/jobs")
+    async def jobs(query: JobSearch):
+        index = app.state.jobs
+        if not index.boards:
+            return {"disabled": True, "jobs": [], "sources": [], "total": 0}
+        index.requested.set()
+        if not index.ready.is_set():
+            return JSONResponse({"refreshing": True, "jobs": [], "total": 0}, status_code=202)
+        try:
+            result = await asyncio.to_thread(
+                index.recommend,
+                query.role,
+                skills_in(query.skills),
+                query.location,
+                query.internships,
+            )
+        except Exception as exc:
+            LOG.exception("Job index read failed")
+            raise HTTPException(503, "Job search is unavailable. Try again later.") from exc
+        return {**result, "refreshing": index.busy}
 
     @app.post("/api/resume")
     def resume(file: UploadFile):

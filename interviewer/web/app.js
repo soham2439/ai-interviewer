@@ -1,7 +1,7 @@
 "use strict";
 
 const $ = id => document.getElementById(id);
-const views = ["setup", "practice", "feedback", "report", "past"];
+const views = ["setup", "practice", "feedback", "report", "past", "jobs"];
 let current, timer, camera, microphone, revision = 0;
 const video = document.querySelector("video");
 
@@ -47,9 +47,10 @@ function show(page) {
   revision++;
   error();
   views.forEach(v => { $(v).hidden = v !== page; });
+  $("opportunities").removeAttribute("aria-current");
   $("studio").removeAttribute("aria-current");
   $("history").removeAttribute("aria-current");
-  $(page === "past" ? "history" : "studio").setAttribute("aria-current", "page");
+  $(page === "jobs" ? "opportunities" : page === "past" ? "history" : "studio").setAttribute("aria-current", "page");
   const heading = $(page).querySelector("h1");
   heading.tabIndex = -1;
   heading.focus({preventScroll:true});
@@ -430,3 +431,83 @@ window.addEventListener("pagehide", () => { stopMic(); stopCamera(); });
 drawWave();
 preview();
 refresh();
+
+
+// Use only the editable profile or saved skill names, never conversation text.
+for (const option of $("role").options) $("job-role").add(option.cloneNode(true));
+function openJobs(fromReport) {
+  $("job-role").value = fromReport ? current.role : $("role").value;
+  $("job-skills").value = fromReport ? current.skills.join(", ") : $("skills").value;
+  show("jobs");
+  $("job-form").requestSubmit();
+}
+$("opportunities").onclick = () => openJobs(!$("report").hidden);
+$("report-jobs").onclick = () => openJobs(true);
+$("edit-profile").onclick = () => $("studio").click();
+
+function listing(job) {
+  const card = el("article", null, "panel vacancy");
+  const heading = el("h3");
+  const link = el("a", job.title);
+  link.href = job.url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  heading.append(link);
+  const reasons = el("div", null, "job-tags");
+  if (job.role_match) reasons.append(el("span", "Role match", "direct"));
+  for (const name of job.matched_skills) reasons.append(el("span", name));
+  card.append(el("p", job.company + " · " + job.location), heading, reasons);
+  return card;
+}
+
+let jobRequest = 0;
+$("job-form").onsubmit = async event => {
+  event.preventDefault();
+  const id = ++jobRequest, epoch = revision;
+  const active = () => id === jobRequest && epoch === revision;
+  const query = {
+    role: $("job-role").value, skills: $("job-skills").value,
+    location: $("job-location").value, internships: $("job-intern").checked
+  };
+  const status = $("job-status"), list = $("matches");
+  status.textContent = "Checking openings…";
+  list.replaceChildren();
+  error();
+  try {
+    for (let attempt = 0; active(); attempt++) {
+      const data = await api("jobs", query);
+      if (!active()) return;
+      if (data.disabled) {
+        status.textContent = "Job boards are disabled on this server.";
+        return;
+      }
+      if (!data.sources) {
+        status.textContent = "Fetching openings from employer job boards…";
+        if (attempt >= 30) {
+          status.textContent = "Still updating. Select Find matches again shortly.";
+          return;
+        }
+        await new Promise(resolve => setTimeout(resolve, 1500));
+        continue;
+      }
+      const times = data.sources.filter(s => s.synced).map(s => s.synced);
+      const failed = data.sources.filter(s => s.failed).map(s => s.name);
+      const updated = times.length ? new Date(Math.min(...times)*1000).toLocaleString() : "";
+      status.replaceChildren(el("h2", data.jobs.length === 1 ? "1 match" : data.jobs.length + " matches"),
+        el("small", data.total + " jobs indexed" + (updated ? " · Last sync " + updated : "") +
+          (data.refreshing ? " · Updating…" : "")));
+      if (failed.length) status.append(el("small", "Update failed for " +
+        failed.join(", ") + ". Cached openings expire after 48 hours."));
+      if (!data.jobs.length) {
+        list.append(el("p", data.total ? "Try a different location or include full-time roles."
+          : "No current openings are available. Please check back later.", "panel empty"));
+      } else {
+        list.append(...data.jobs.map(listing));
+        list.append(el("small", "Showing up to 12 matches. Check qualifications and availability on the employer’s site."));
+      }
+      return;
+    }
+  } catch (e) {
+    if (active()) status.textContent = e.message;
+  }
+};

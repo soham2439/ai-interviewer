@@ -171,6 +171,36 @@ def test_browser(base_url, tmp_path, width):
             path = tmp_path / "practice.pdf"
             download.value.save_as(path)
             assert path.read_bytes().startswith(b"%PDF")
+
+            # Keep CI independent of external employers while testing the report handoff.
+            def openings(route):
+                query = route.request.post_data_json
+                assert query["role"] == "Backend" and query["skills"] == "Redis"
+                route.fulfill(
+                    json={
+                        "total": 1,
+                        "sources": [{"name": "fixture", "failed": False, "synced": time.time()}],
+                        "jobs": [
+                            {
+                                "title": "Backend Engineer",
+                                "location": "Pune",
+                                "company": "Fixture",
+                                "url": "https://example.org/jobs/1",
+                                "matched_skills": ["Redis"],
+                                "role_match": True,
+                            }
+                        ],
+                    }
+                )
+
+            page.route("**/api/jobs", openings)
+            page.locator("#report-jobs").click()
+            expect(page.locator("#job-skills")).to_have_value("Redis")
+            expect(page.locator(".vacancy a")).to_have_attribute(
+                "href", "https://example.org/jobs/1"
+            )
+            expect(page.locator(".job-tags")).to_contain_text("Redis")
+            inspect("jobs")
             page.reload()
             page.locator("#history").click()
             expect(page.locator(".session")).to_have_count(1)
